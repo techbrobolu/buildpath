@@ -115,6 +115,7 @@ export const estimateWastage: EstimateWastage = (groupedSales) => {
 	let averageSold = getAverageSold(groupedSales)
 
 	Object.keys(averageStocked).forEach((key) => {
+		// Formula: waste estimate (%) = ((average stocked - average sold) / average stocked) * 100
 		wasteEstimate[key] = Math.round(((averageStocked[key] - averageSold[key]) / averageStocked[key]) * 100);
 	})
 
