@@ -12,6 +12,7 @@ interface SaleRecord {
 interface Recommendation {
 	productName: string;
 	amountToMake: number;
+	amountToWaste: number;
 }
 
 interface Options {
@@ -33,7 +34,6 @@ type PrintPackingList = (
 	sales: SaleRecord[],
 	{ marginInDecimal, weather }: Options,
 ) => string;
-type EstimateWastage = (groupedSales: Record<string, SaleRecord[]>) => Record<string, number>;
 
 export {
 	Weather,
@@ -47,5 +47,4 @@ export {
 	Options,
 	PrintPackingList,
 	GroupUnsoldOut,
-	EstimateWastage,
 };

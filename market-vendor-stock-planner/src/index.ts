@@ -8,7 +8,6 @@ import {
 	Recommend,
 	Recommendation,
 	SaleRecord,
-	EstimateWastage,
 } from "@/types";
 
 
@@ -84,12 +83,15 @@ export const recommend: Recommend = (groupedSales, productName, { marginInDecima
 	};
 
 	const averageSold = getAverageSold(groupedSales)[productName];
+	const averageStocked = getAverageStocked(groupedSales)[productName];
+	// Formula: waste estimate (%) = ((average stocked - average sold) / average stocked) * 100
+	const amountToWaste = Math.round(((averageStocked - averageSold) / averageStocked) * 100);
 	// Formula: weather modifier = 0.9 for rain, 0.95 for clouds, or 1 for sun.
 	const weatherMod = weather === "rainy" ? 0.9 : weather === "cloudy" ? 0.95 : 1;
 	// Formula: amount to make = average sold * (1 + margin) * weather modifier, rounded to a whole unit.
 	const amountToMake = Math.round(averageSold * (1 + marginInDecimal) * weatherMod);
 
-	return {productName, amountToMake};
+	return {productName, amountToMake, amountToWaste};
 }
 
 export const printPackingList: PrintPackingList = (sales, { marginInDecimal, weather }) => {
@@ -103,21 +105,8 @@ export const printPackingList: PrintPackingList = (sales, { marginInDecimal, wea
 
 	let list = `Your recommended packing list for a ${weather} weather is:\n\n`;
 	for (const rec of recommendations) {
-		list += `${rec.productName}: ${rec.amountToMake}\n`
+		list += `${rec.productName}: ${rec.amountToMake} with an estimated wastage of ${rec.amountToWaste}%\n`;
 	}
 
 	return list
-}
-
-export const estimateWastage: EstimateWastage = (groupedSales) => {
-	let wasteEstimate: Record<string, number> = {}
-	let averageStocked = getAverageStocked(groupedSales)
-	let averageSold = getAverageSold(groupedSales)
-
-	Object.keys(averageStocked).forEach((key) => {
-		// Formula: waste estimate (%) = ((average stocked - average sold) / average stocked) * 100
-		wasteEstimate[key] = Math.round(((averageStocked[key] - averageSold[key]) / averageStocked[key]) * 100);
-	})
-
-	return wasteEstimate
 }

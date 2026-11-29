@@ -7,7 +7,6 @@ import {
 	groupUnsoldOut,
 	printPackingList,
 	recommend,
-	estimateWastage,
 } from "@/index";
 import { SaleRecord } from "@/types";
 import { sampleData } from "@/sample-data";
@@ -218,12 +217,19 @@ describe("Tests for recommend()", () => {
 		).toThrow("Invalid product name");
 	});
 
+	it("Throws when sales data is missing", () => {
+		expect(() =>
+			recommend({}, "sourdough", { marginInDecimal: 0.2, weather: "sunny" }),
+		).toThrow("Sales data is required");
+	});
+
 	it("Excludes sold-out records when calculating the amount", () => {
 		const groupedSales = groupUnsoldOut(records);
 
 		expect(recommend(groupedSales, "sourdough", { marginInDecimal: 0.2, weather: "sunny" })).toEqual({
 			productName: "sourdough",
 			amountToMake: 22,
+			amountToWaste: 22,
 		});
 	});
 
@@ -233,6 +239,7 @@ describe("Tests for recommend()", () => {
 		expect(recommend(groupedSales, "preserves", { marginInDecimal: 0.2, weather: "rainy" })).toEqual({
 			productName: "preserves",
 			amountToMake: 13,
+			amountToWaste: 29,
 		});
 	});
 
@@ -243,6 +250,7 @@ describe("Tests for recommend()", () => {
 			{
 				productName: "preserves",
 				amountToMake: 14,
+				amountToWaste: 29,
 			},
 		);
 	});
@@ -253,6 +261,7 @@ describe("Tests for recommend()", () => {
 		expect(recommend(groupedSales, "preserves", { marginInDecimal: 0.1, weather: "sunny" })).toEqual({
 			productName: "preserves",
 			amountToMake: 13,
+			amountToWaste: 29,
 		});
 	});
 });
@@ -260,13 +269,13 @@ describe("Tests for recommend()", () => {
 describe("Tests for printPackingList()", () => {
 	it("Returns recommendations for every unsold-out product", () => {
 		expect(printPackingList(records, { marginInDecimal: 0.2, weather: "sunny" })).toBe(
-			"Your recommended packing list for a sunny weather is:\n\nsourdough: 22\npreserves: 14\n",
+			"Your recommended packing list for a sunny weather is:\n\nsourdough: 22 with an estimated wastage of 22%\npreserves: 14 with an estimated wastage of 29%\n",
 		);
 	});
 
 	it("Uses the weather modifier in the printed recommendations", () => {
 		expect(printPackingList(records, { marginInDecimal: 0.2, weather: "rainy" })).toBe(
-			"Your recommended packing list for a rainy weather is:\n\nsourdough: 19\npreserves: 13\n",
+			"Your recommended packing list for a rainy weather is:\n\nsourdough: 19 with an estimated wastage of 22%\npreserves: 13 with an estimated wastage of 29%\n",
 		);
 	});
 
@@ -285,24 +294,5 @@ describe("Tests for printPackingList()", () => {
 		expect(() =>
 			printPackingList(soldOutRecords, { marginInDecimal: 0.2, weather: "sunny" }),
 		).toThrow("There are no unsold-out sales");
-	});
-});
-
-describe("Tests for estimateWastage()", () => {
-	it("Should return an obj with the same props as groupedSales", () => {
-		const groupedSales = groupUnsoldOut(records);
-		const wastage = estimateWastage(groupedSales);
-
-		expect(Object.keys(wastage)).toEqual(Object.keys(groupedSales));
-	});
-
-	it("Should return the right wastage percentages", () => {
-		const groupedSales = groupUnsoldOut(records);
-		const wastage = estimateWastage(groupedSales);
-
-		expect(wastage).toEqual({
-			sourdough: 22,
-			preserves: 29,
-		});
 	});
 });
