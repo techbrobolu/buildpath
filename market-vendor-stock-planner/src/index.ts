@@ -1,6 +1,6 @@
 import {
 	GroupUnsoldOut,
-	GetAverageMade,
+	GetAverageStocked,
 	GetAverageSold,
 	GetSellThroughRate,
 	GroupByProduct,
@@ -8,6 +8,7 @@ import {
 	Recommend,
 	Recommendation,
 	SaleRecord,
+	EstimateWastage,
 } from "@/types";
 
 
@@ -49,26 +50,26 @@ export const getAverageSold: GetAverageSold = (groupedSales: Record<string, Sale
 	return averageSold;
 };
 
-export const getAverageMade: GetAverageMade = (groupedSales: Record<string, SaleRecord[]>) => {
-	let averageMade: Record<string, number> = {};
+export const getAverageStocked: GetAverageStocked = (groupedSales: Record<string, SaleRecord[]>) => {
+	let averageStocked: Record<string, number> = {};
 
 	Object.keys(groupedSales).forEach((key) => {
-		// Formula: average made = sum of units made / number of sales records, rounded to a whole unit.
-		let totalMade = groupedSales[key].reduce((prev, amount) => prev + amount.amountMade, 0);
-		averageMade[key] = Math.round(totalMade / groupedSales[key].length);
+		// Formula: average stocked = sum of units stocked / number of sales records, rounded to a whole unit.
+		let totalStocked = groupedSales[key].reduce((prev, amount) => prev + amount.amountStocked, 0);
+		averageStocked[key] = Math.round(totalStocked / groupedSales[key].length);
 	});
 
-	return averageMade;
+	return averageStocked;
 };
 
 export const getSellThroughRate: GetSellThroughRate = (groupedSales: Record<string, SaleRecord[]>) => {
 	let sellThroughRate: Record<string, number> = {};
 	let averageSold = getAverageSold(groupedSales);
-	let averageMade = getAverageMade(groupedSales);
+	let averageStocked = getAverageStocked(groupedSales);
 
 	Object.keys(averageSold).forEach((key) => {
-		// Formula: sell-through rate (%) = (average sold / average made) * 100, rounded to a whole percent.
-		sellThroughRate[key] = Math.round((averageSold[key] / averageMade[key]) * 100);
+		// Formula: sell-through rate (%) = (average sold / average stocked) * 100, rounded to a whole percent.
+		sellThroughRate[key] = Math.round((averageSold[key] / averageStocked[key]) * 100);
 	});
 
 	return sellThroughRate;
@@ -106,4 +107,16 @@ export const printPackingList: PrintPackingList = (sales, { marginInDecimal, wea
 	}
 
 	return list
+}
+
+export const estimateWastage: EstimateWastage = (groupedSales) => {
+	let wasteEstimate: Record<string, number> = {}
+	let averageStocked = getAverageStocked(groupedSales)
+	let averageSold = getAverageSold(groupedSales)
+
+	Object.keys(averageStocked).forEach((key) => {
+		wasteEstimate[key] = Math.round(((averageStocked[key] - averageSold[key]) / averageStocked[key]) * 100);
+	})
+
+	return wasteEstimate
 }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-	getAverageMade,
+	getAverageStocked,
 	getAverageSold,
 	getSellThroughRate,
 	groupByProduct,
@@ -35,7 +35,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 1,
 				productName: "sourdough",
-				amountMade: 20,
+				amountStocked: 20,
 				amountSold: 16,
 				isSoldOut: false,
 				weather: "sunny",
@@ -43,7 +43,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 2,
 				productName: "sourdough",
-				amountMade: 20,
+				amountStocked: 20,
 				amountSold: 20,
 				isSoldOut: true,
 				weather: "rainy",
@@ -51,7 +51,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 3,
 				productName: "sourdough",
-				amountMade: 24,
+				amountStocked: 24,
 				amountSold: 19,
 				isSoldOut: false,
 				weather: "cloudy",
@@ -59,7 +59,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 4,
 				productName: "sourdough",
-				amountMade: 24,
+				amountStocked: 24,
 				amountSold: 24,
 				isSoldOut: true,
 				weather: "sunny",
@@ -67,7 +67,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 5,
 				productName: "sourdough",
-				amountMade: 22,
+				amountStocked: 22,
 				amountSold: 17,
 				isSoldOut: false,
 				weather: "rainy",
@@ -75,7 +75,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 6,
 				productName: "sourdough",
-				amountMade: 26,
+				amountStocked: 26,
 				amountSold: 21,
 				isSoldOut: false,
 				weather: "cloudy",
@@ -85,7 +85,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 1,
 				productName: "preserves",
-				amountMade: 15,
+				amountStocked: 15,
 				amountSold: 9,
 				isSoldOut: false,
 				weather: "sunny",
@@ -93,7 +93,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 2,
 				productName: "preserves",
-				amountMade: 15,
+				amountStocked: 15,
 				amountSold: 11,
 				isSoldOut: false,
 				weather: "rainy",
@@ -101,7 +101,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 3,
 				productName: "preserves",
-				amountMade: 18,
+				amountStocked: 18,
 				amountSold: 18,
 				isSoldOut: true,
 				weather: "cloudy",
@@ -109,7 +109,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 4,
 				productName: "preserves",
-				amountMade: 18,
+				amountStocked: 18,
 				amountSold: 13,
 				isSoldOut: false,
 				weather: "sunny",
@@ -117,7 +117,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 5,
 				productName: "preserves",
-				amountMade: 18,
+				amountStocked: 18,
 				amountSold: 18,
 				isSoldOut: true,
 				weather: "rainy",
@@ -125,7 +125,7 @@ describe("Tests for groupByProduct()", () => {
 			{
 				week: 6,
 				productName: "preserves",
-				amountMade: 20,
+				amountStocked: 20,
 				amountSold: 14,
 				isSoldOut: false,
 				weather: "cloudy",
@@ -150,16 +150,16 @@ describe("Tests for getAverageSold", () => {
 	});
 });
 
-describe("Tests for getAverageMade", () => {
+describe("Tests for getAverageStocked", () => {
 	it("Should return an obj with the same props as groupedSales", () => {
 		const groupedSales = groupByProduct(records);
-		const averageMade = getAverageMade(groupedSales);
-		expect(Object.keys(averageMade)).toEqual(Object.keys(groupedSales));
+		const averageStocked = getAverageStocked(groupedSales);
+		expect(Object.keys(averageStocked)).toEqual(Object.keys(groupedSales));
 	});
 	it("Should return the right averages", () => {
 		const groupedSales = groupByProduct(records);
-		const averageMade = getAverageMade(groupedSales);
-		expect(averageMade).toEqual({
+		const averageStocked = getAverageStocked(groupedSales);
+		expect(averageStocked).toEqual({
 			sourdough: 23,
 			preserves: 17,
 		});
@@ -197,7 +197,7 @@ describe("Tests for groupUnsoldOut()", () => {
 			{
 				week: 1,
 				productName: "sourdough",
-				amountMade: 20,
+				amountStocked: 20,
 				amountSold: 20,
 				isSoldOut: true,
 				weather: "sunny",
@@ -272,7 +272,7 @@ describe("Tests for printPackingList()", () => {
 			{
 				week: 1,
 				productName: "sourdough",
-				amountMade: 20,
+				amountStocked: 20,
 				amountSold: 20,
 				isSoldOut: true,
 				weather: "sunny",
