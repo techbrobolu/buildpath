@@ -7,6 +7,7 @@ import {
 	groupUnsoldOut,
 	printPackingList,
 	recommend,
+	estimateWastage,
 } from "@/index";
 import { SaleRecord } from "@/types";
 import { sampleData } from "@/sample-data";
@@ -282,5 +283,24 @@ describe("Tests for printPackingList()", () => {
 		expect(() => printPackingList(soldOutRecords, { marginInDecimal: 0.2, weather: "sunny" })).toThrow(
 			"There are no unsold-out sales",
 		);
+	});
+});
+
+describe("Tests for estimateWastage()", () => {
+	it("Should return an obj with the same props as groupedSales", () => {
+		const groupedSales = groupByProduct(records);
+		const wastage = estimateWastage(groupedSales);
+
+		expect(Object.keys(wastage)).toEqual(Object.keys(groupedSales));
+	});
+
+	it("Should return the right wastage percentages", () => {
+		const groupedSales = groupByProduct(records);
+		const wastage = estimateWastage(groupedSales);
+
+		expect(wastage).toEqual({
+			sourdough: 13,
+			preserves: 18,
+		});
 	});
 });
