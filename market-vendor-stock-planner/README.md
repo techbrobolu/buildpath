@@ -117,21 +117,18 @@ npm test
 
 ### ADR-001 — Exclude sold-out weeks from all demand calculations
 
-- **Status:** Accepted
 - **Context:** Sold-out weeks record `amountSold === amountStocked`, which understates true demand. Including them pulls averages down and produces conservative recommendations.
 - **Decision:** `groupUnsoldOut()` filters sold-out records before any calculation. All downstream functions — `recommend()`, `printPackingList()` — receive pre-filtered data.
 - **Consequences:** Recommendations are based on weeks where Dana had leftover stock. The tradeoff is a smaller sample size, but more honest demand signals.
 
 ### ADR-002 — Merge waste estimate into `recommend()` instead of a standalone function
 
-- **Status:** Accepted
 - **Context:** A standalone `estimateWastage()` required computing `getAverageSold` and `getAverageStocked` separately from `recommend()`, causing duplicate iterations over the same data.
 - **Decision:** Waste estimate is calculated inline inside `recommend()` using the same `averageSold` and `averageStocked` values already computed there. `EstimateWastage` type was removed.
 - **Consequences:** No duplicate computation. `Recommendation` now always includes `amountToWaste`. The tradeoff is that waste can't be queried independently without calling `recommend()`.
 
 ### ADR-003 — Rename `amountMade` → `amountStocked`
 
-- **Status:** Accepted
 - **Context:** `amountMade` was ambiguous — it could mean how much Dana baked or how much she brought to market. The relevant number is what she brought (stocked the stall with).
 - **Decision:** Renamed to `amountStocked` across all files: types, sample data, functions, and tests.
 - **Consequences:** More precise domain language. No functional change.

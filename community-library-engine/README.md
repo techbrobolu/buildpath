@@ -172,21 +172,18 @@ Each test file uses `beforeEach` to reset shared `books`, `members`, and `loans`
 
 ### ADR-001 — Use TypeScript instead of plain JavaScript
 
-- **Status:** Accepted
 - **Context:** The project brief called for plain JavaScript, but the data shapes (Books, Members, Loans) have enough fields that typos and shape mismatches cause silent bugs.
 - **Decision:** Use TypeScript with strict types for all data models and function signatures.
 - **Consequences:** Adds a build step (`tsc`) and a devDependency, but catches parameter order mistakes and missing field errors at compile time rather than test time.
 
 ### ADR-002 — Pass arrays as parameters instead of using module-level state
 
-- **Status:** Accepted
 - **Context:** Could have declared `books`, `members`, and `loans` as module-level variables and imported them everywhere.
 - **Decision:** Every function takes the arrays it needs as parameters.
 - **Consequences:** Functions are pure and easy to test in isolation — no need to reset module state between tests. Slight verbosity in call sites.
 
 ### ADR-003 — Use ISO string dates instead of `Date` objects
 
-- **Status:** Accepted
 - **Context:** Passing `Date` objects around leads to mutation bugs and serialization pain.
 - **Decision:** All date fields are ISO strings; date math is done inline using `.getTime()`.
 - **Consequences:** Explicit and serialization-safe, but requires `new Date(str).getTime()` at every comparison point.
